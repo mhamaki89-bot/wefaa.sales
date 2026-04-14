@@ -2,96 +2,61 @@
 <html dir="rtl" lang="ar">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>مبيعات دريم - فرع الوفاء</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>نظام مبيعات الوفاء - المطور</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
-        :root { --primary: #27ae60; --bg: #f0f2f5; --card-bg: #ffffff; --dark: #2c3e50; --blue: #2980b9; --red: #e74c3c; }
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; background-color: var(--bg); }
+        :root { --primary: #27ae60; --bg: #f0f2f5; --card-bg: #ffffff; --dark: #2c3e50; --blue: #2980b9; --red: #e74c3c; --orange: #f39c12; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; background-color: var(--bg); padding-bottom: 80px; }
         
         /* شاشة الدخول */
-        #login-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; }
-        .login-box { background: var(--card-bg); padding: 30px; border-radius: 12px; box-shadow: 0 8px 16px rgba(0,0,0,0.1); width: 320px; text-align: center; }
-        .subtitle { font-size: 18px; font-weight: bold; margin-bottom: 20px; color: #333; }
-        input, select { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; font-size: 15px; }
-        button { background: var(--primary); color: white; border: none; padding: 12px; width: 100%; border-radius: 6px; cursor: pointer; font-size: 15px; font-weight: bold; margin-top: 5px;}
-        button:hover { opacity: 0.9; }
-        
+        #login-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; box-sizing: border-box; }
+        .login-box { background: var(--card-bg); padding: 25px; border-radius: 15px; box-shadow: 0 8px 20px rgba(0,0,0,0.1); width: 100%; max-width: 350px; text-align: center; }
+        input, select { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-size: 16px; }
+        button { background: var(--primary); color: white; border: none; padding: 14px; width: 100%; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: bold; }
+
         /* الهيكل الرئيسي */
-        #app-screen { display: none; height: 100vh; flex-direction: row; }
-        .sidebar { width: 260px; background: var(--dark); color: white; padding: 20px; display: flex; flex-direction: column; flex-shrink: 0; }
-        .menu-btn { background: transparent; color: white; text-align: right; padding: 15px; margin-bottom: 8px; border: none; border-radius: 6px; cursor: pointer; width: 100%; font-size: 15px; }
-        .menu-btn.active { background: var(--primary); }
+        #app-screen { display: none; flex-direction: column; }
+        .sidebar { position: fixed; bottom: 0; left: 0; right: 0; width: 100%; height: 70px; background: var(--dark); display: flex; flex-direction: row; justify-content: space-around; align-items: center; z-index: 1000; }
+        .menu-btn { background: transparent; color: #ccc; border: none; font-size: 11px; flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .menu-btn.active { background: rgba(255,255,255,0.1); color: white; border-top: 3px solid var(--primary); }
         
-        .content { flex-grow: 1; padding: 25px; overflow-y: auto; }
+        .content { width: 100%; padding: 15px; box-sizing: border-box; }
         .tab-content { display: none; }
         .tab-content.active { display: block; }
-        .card { background: var(--card-bg); padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        .card { background: var(--card-bg); padding: 15px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 15px; }
 
-        /* الداتا بار */
-        .d-bar-wrapper { display: flex; align-items: center; gap: 8px; margin-top: 5px; width: 100%; }
-        .d-bar-bg { flex-grow: 1; background: #e0e0e0; height: 8px; border-radius: 4px; overflow: hidden; }
-        .d-bar-fill { background: var(--blue); height: 100%; width: 0%; transition: 0.5s; }
-        .d-bar-text { font-size: 12px; font-weight: bold; color: #333; min-width: 45px; text-align: right;}
+        /* تبويبات الداش بورد */
+        .dash-tabs { display: flex; background: #ddd; border-radius: 8px; margin-bottom: 15px; overflow: hidden; }
+        .dash-tab-btn { flex: 1; padding: 12px; border: none; background: transparent; cursor: pointer; font-weight: bold; color: #666; font-size: 14px; }
+        .dash-tab-btn.active { background: var(--blue); color: white; }
 
-        /* شبكات الإدخال */
-        .item-row { display: grid; grid-template-columns: 2fr 1.2fr 1.2fr 1.2fr; gap: 10px; align-items: center; margin-bottom: 10px; background: #f9f9f9; padding: 10px; border-radius: 8px; border: 1px solid #eee; }
-        .item-row.number-only { grid-template-columns: 2fr 3.6fr; }
-        .qty-box input { text-align: center; }
-        .item-name { font-weight: bold; color: var(--dark); font-size: 14px; }
+        /* كارت المالي الموحد */
+        .financial-card { background: linear-gradient(135deg, var(--dark) 0%, #34495e 100%); color: white; padding: 20px; border-radius: 15px; text-align: center; margin-bottom: 15px; }
+        .financial-card h2 { margin: 5px 0; font-size: 24px; color: #2ecc71; }
+        .financial-card span { font-size: 13px; opacity: 0.8; }
+        .main-progress { background: rgba(255,255,255,0.1); height: 8px; border-radius: 10px; margin-top: 10px; overflow: hidden; }
+        .main-progress-bar { background: var(--primary); height: 100%; transition: 0.5s; }
+
+        /* جدول الأصناف والداتا بار */
+        table { width: 100%; border-collapse: collapse; font-size: 11px; text-align: center; }
+        th { background: #f8f9fa; color: #555; padding: 10px 5px; border-bottom: 2px solid #eee; }
+        td { padding: 12px 5px; border-bottom: 1px solid #f0f0f0; }
+        .item-label { font-weight: bold; text-align: right; font-size: 12px; color: var(--dark); display: block; margin-bottom: 5px; }
         
-        /* شبكات الإعدادات */
-        .settings-row { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; background: #f9f9f9; padding: 10px; border-radius: 8px; border: 1px solid #eee; }
-        .settings-row input { margin: 0; }
-        .btn-del { background: var(--red); width: auto; padding: 8px 15px; font-size: 13px; }
+        .data-bar-container { background: #eee; height: 6px; border-radius: 4px; overflow: hidden; margin-top: 4px; width: 100%; }
+        .data-bar { height: 100%; border-radius: 4px; }
+        .perc-text { font-size: 10px; font-weight: bold; display: block; margin-top: 2px; }
 
-        .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 20px; }
-        .stat-card { background: white; padding: 15px; border-radius: 10px; border-top: 4px solid var(--primary); box-shadow: 0 4px 6px rgba(0,0,0,0.05); text-align: center; }
-        
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
-        th, td { border: 1px solid #eee; padding: 10px; text-align: center; vertical-align: top; }
-        th { background: #f8f9fa; color: #333; }
-
-        .report-box { border: 2px dashed var(--dark); padding: 20px; border-radius: 10px; background: #fafafa; font-family: Arial, sans-serif; line-height: 1.8; font-size: 16px; }
-        .report-header { text-align: center; font-size: 20px; font-weight: bold; margin-bottom: 20px; border-bottom: 2px solid #ddd; padding-bottom: 10px; }
-        .report-item-title { font-weight: bold; color: var(--blue); margin-top: 15px; text-decoration: underline; }
-
-        /* تنسيقات الانفوجرافيك الجديدة */
-        .infographic-wrapper {
-            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
-            color: white;
-            padding: 30px;
-            border-radius: 15px;
-            width: 100%;
-            max-width: 600px;
-            margin: 0 auto;
-            box-sizing: border-box;
-            direction: rtl;
-        }
-        .info-header-bg { text-align: center; font-size: 24px; font-weight: bold; margin-bottom: 20px; border-bottom: 2px dashed rgba(255,255,255,0.3); padding-bottom: 15px; text-shadow: 1px 1px 3px rgba(0,0,0,0.3);}
-        .info-financial { display: flex; justify-content: space-around; background: rgba(255,255,255,0.1); padding: 15px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);}
-        .info-stat { text-align: center; }
-        .info-stat span { display: block; font-size: 13px; opacity: 0.9; margin-bottom: 5px;}
-        .info-stat strong { font-size: 22px; color: #f1c40f; text-shadow: 1px 1px 2px rgba(0,0,0,0.2); }
-        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
-        .info-card { background: white; color: #333; padding: 12px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
-        .info-card-title { font-weight: bold; color: #2980b9; border-bottom: 2px solid #f0f2f5; padding-bottom: 5px; margin-bottom: 10px; text-align: center; font-size: 15px;}
-        .info-card-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px dashed #eee;}
-        .info-card-row:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
-        .info-footer { text-align: center; margin-top: 25px; font-size: 12px; opacity: 0.8; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 10px;}
-        
-        @media (max-width: 600px) {
-            .info-grid { grid-template-columns: 1fr; }
-            .info-financial { flex-direction: column; gap: 10px; }
-        }
+        .report-box { border: 1px solid #ddd; padding: 15px; border-radius: 8px; background: #fff; line-height: 1.8; font-size: 14px; }
     </style>
 </head>
 <body>
 
     <div id="login-screen">
         <div class="login-box">
-            <h2 style="color: var(--primary); margin-bottom: 5px;">دخول المشرف</h2>
-            <div class="subtitle">مبيعات دريم - فرع الوفاء</div>
+            <h2 style="color: var(--primary); margin: 0 0 5px 0;">دخول المشرف</h2>
+            <div style="font-size: 14px; color: #666; margin-bottom: 20px;">مبيعات دريم - فرع الوفاء</div>
             <input type="text" id="username" placeholder="اسم المستخدم">
             <input type="password" id="password" placeholder="كلمة المرور">
             <button onclick="login()">دخول</button>
@@ -101,38 +66,38 @@
 
     <div id="app-screen">
         <div class="sidebar">
-            <h3 style="text-align: center;">القائمة الرئيسية</h3>
-            <button class="menu-btn active" id="btn-settings" onclick="switchTab('settings')">بيانات أساسية</button>
-            <button class="menu-btn" id="btn-data-entry" onclick="switchTab('data-entry')">تسجيل المبيعات</button>
-            <button class="menu-btn" id="btn-dashboard" onclick="switchTab('dashboard')">الداش بورد</button>
-            <button class="menu-btn" id="btn-report-tab" onclick="switchTab('report-tab')">التقرير اليومي</button>
-            <button class="menu-btn" style="margin-top: auto; background: var(--red);" onclick="logout()">خروج</button>
+            <button class="menu-btn active" id="btn-settings" onclick="switchTab('settings')">⚙️<br>الأساسية</button>
+            <button class="menu-btn" id="btn-data-entry" onclick="switchTab('data-entry')">📝<br>التسجيل</button>
+            <button class="menu-btn" id="btn-dashboard" onclick="switchTab('dashboard')">📊<br>الداش</button>
+            <button class="menu-btn" id="btn-report-tab" onclick="switchTab('report-tab')">📜<br>التقرير</button>
+            <button class="menu-btn" style="color:var(--red)" onclick="logout()">🏃<br>خروج</button>
         </div>
 
         <div class="content">
-            
             <div id="settings" class="tab-content active">
                 <div class="card">
-                    <h3>البيانات الأساسية والخطط</h3>
-                    <label style="font-weight:bold; color:var(--dark);">إجمالي خطة الفرع المالي (NPS)</label>
-                    <input type="number" id="branch-plan" placeholder="أدخل الخطة الإجمالية للفرع">
+                    <h3>البيانات الأساسية</h3>
+                    <label>خطة الفرع المالية (NPS)</label>
+                    <input type="number" id="branch-plan">
                     
-                    <hr style="margin: 20px 0; border: 0; border-top: 1px solid #ddd;">
-                    <h4 style="color:var(--dark);">إدارة الأصناف والخطط</h4>
-                    <div id="settings-items-list">
-                        </div>
+                    <h4>الأصناف المسجلة</h4>
+                    <div id="settings-items-list"></div>
 
-                    <div style="background: #eef2f5; padding: 15px; border-radius: 8px; margin-top: 15px;">
-                        <h4>إضافة صنف جديد</h4>
-                        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                            <input type="text" id="new-item-name" placeholder="اسم الصنف" style="flex:2; min-width:150px;">
-                            <input type="number" id="new-item-cpp" placeholder="عدد البالتات/كرتونة" style="flex:1; min-width:100px;">
-                            <input type="number" id="new-item-target" placeholder="الخطة كرتونة" style="flex:1; min-width:100px;">
-                            <button onclick="addNewItem()" style="width:auto;">إضافة</button>
+                    <div style="background:#f9f9f9; padding:15px; border-radius:10px; margin-top:15px; border:1px dashed #ccc;">
+                        <h4>إضافة صنف جديد +</h4>
+                        <input type="text" id="new-item-name" placeholder="اسم الصنف">
+                        <select id="new-item-type" onchange="toggleCppInput()">
+                            <option value="pallet">كرتونة وبالتة</option>
+                            <option value="number">عدد فقط (فلورات)</option>
+                        </select>
+                        <div id="cpp-container">
+                            <input type="number" id="new-item-cpp" placeholder="بالتة / كرتونة">
                         </div>
+                        <input type="number" id="new-item-target" placeholder="الخطة المستهدفة">
+                        <button onclick="addNewItem()" style="margin-top:10px; background:var(--blue)">إضافة للقائمة</button>
                     </div>
 
-                    <button onclick="saveSettings()" style="margin-top: 25px; background: var(--blue);">حفظ الخطط والإعدادات</button>
+                    <button onclick="saveSettings()" style="margin-top: 20px; background: var(--primary); height: 50px;">حفظ التغييرات ✅</button>
                     <button onclick="clearAllData()" style="background: var(--red); margin-top: 10px;">بداية شهر جديد</button>
                 </div>
             </div>
@@ -140,115 +105,122 @@
             <div id="data-entry" class="tab-content">
                 <div class="card">
                     <h3>تسجيل مبيعات اليوم</h3>
-                    <div style="display: flex; gap: 15px; margin-bottom: 15px;">
-                        <div style="flex:1"><label>التاريخ</label><input type="date" id="sale-date"></div>
-                        <div style="flex:1">
-                            <label>المندوب</label>
-                            <select id="rep-name">
-                                <option>وكيل</option><option>جملة</option><option>بقالة</option><option>كبار عملاء</option>
-                                <option>تجزئة 1</option><option>تجزئة 2</option><option>تجزئة 3</option><option>تجزئة 4</option>
-                            </select>
-                        </div>
+                    <div style="display:flex; gap:5px;">
+                        <input type="date" id="sale-date" style="flex:1">
+                        <select id="rep-name" style="flex:1">
+                            <option>وكيل</option><option>جملة</option><option>بقالة</option><option>كبار عملاء</option>
+                            <option>تجزئة 1</option><option>تجزئة 2</option><option>تجزئة 3</option><option>تجزئة 4</option>
+                        </select>
                     </div>
-                    <label>البيع المالي (NPS)</label>
-                    <input type="number" id="nps-val" placeholder="المبلغ">
-
-                    <div style="display: grid; grid-template-columns: 2fr 1.2fr 1.2fr 1.2fr; gap: 10px; padding: 10px; font-weight: bold; text-align: center; margin-top:15px; background: #eee; border-radius: 5px;">
-                        <div>الصنف</div><div>كرتونة</div><div>بالتة</div><div>عملاء</div>
-                    </div>
+                    <input type="number" id="nps-val" placeholder="المبلغ المالي NPS">
                     <div id="dynamic-entry-fields"></div>
-                    <button onclick="saveData()" style="margin-top: 20px;">حفظ المبيعات</button>
+                    <button onclick="saveData()" style="margin-top: 15px; height: 55px;">حفظ المبيعات ✅</button>
                 </div>
             </div>
 
             <div id="dashboard" class="tab-content">
-
-                <div style="display:flex; gap:12px; margin-bottom:20px; background:#f5f5f5; padding:8px; border-radius:12px; width:fit-content; box-shadow:0 2px 8px rgba(0,0,0,0.08);">
-                    <button id="btn-daily" class="menu-btn active" onclick="setDashType('daily')" style="margin:0; width:auto; padding:10px 24px; border:none; border-radius:10px; background:#d60000; color:white; font-weight:bold; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,0.15); transition:0.2s;">يومي</button>
-                    <button id="btn-cumulative" class="menu-btn" onclick="setDashType('cumulative')" style="margin:0; width:auto; padding:10px 24px; border:none; border-radius:10px; background:white; color:#333; font-weight:bold; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,0.15); transition:0.2s;">تراكمي</button>
+                <div class="card"><input type="date" id="filter-date" onchange="updateDashboardAndReport()"></div>
+                
+                <div class="dash-tabs">
+                    <button class="dash-tab-btn active" id="tab-day" onclick="switchDashView('day')">اليومي</button>
+                    <button class="dash-tab-btn" id="tab-total" onclick="switchDashView('total')">التراكمي</button>
                 </div>
 
-                <div id="daily-filter" class="card">
-                    <label>تاريخ العرض:</label>
-                    <input type="date" id="filter-date" onchange="updateDashboardAndReport()" style="width: 200px;">
-                </div>
-
-                <div class="dashboard-grid">
-                    <div class="stat-card"><h4>الخطة المالية</h4><p id="dash-plan">0</p></div>
-                    <div class="stat-card"><h4>المحقق المالي</h4><p id="dash-nps">0</p></div>
-                    <div class="stat-card">
-                        <h4>النسبة الكلية</h4>
-                        <div id="dash-perc-text" style="font-size:20px; font-weight:bold; color:var(--primary); margin-bottom:5px;">0%</div>
-                        <div class="d-bar-wrapper"><div class="d-bar-bg"><div id="dash-perc-bar" class="d-bar-fill"></div></div></div>
+                <div id="view-day">
+                    <div class="financial-card">
+                        <span>المحقق المالي اليومي</span>
+                        <h2 id="dash-nps-day">0</h2>
+                        <span id="dash-perc-day-text">نسبة من الخطة: 0%</span>
+                        <div class="main-progress"><div class="main-progress-bar" id="dash-bar-day" style="width:0%"></div></div>
+                    </div>
+                    <div class="card" style="padding: 10px;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="text-align:right">الصنف</th>
+                                    <th>المحقق (كمية)</th>
+                                    <th>العملاء</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-day-body"></tbody>
+                        </table>
                     </div>
                 </div>
 
-                <div class="card">
-                    <h3 id="dash-table-title">تفاصيل الأصناف</h3>
-                    <table>
-                        <thead>
-                            <tr><th>الصنف</th><th>العملاء</th><th>الكمية وتحقيق الخطة (كرتونة)</th></tr>
-                        </thead>
-                        <tbody id="dash-table-body"></tbody>
-                    </table>
+                <div id="view-total" style="display:none">
+                    <div class="financial-card">
+                        <span>المحقق المالي التراكمي</span>
+                        <h2 id="dash-nps-total">0</h2>
+                        <span id="dash-perc-total-text">إجمالي الإنجاز: 0%</span>
+                        <div class="main-progress"><div class="main-progress-bar" id="dash-bar-total" style="width:0%"></div></div>
+                    </div>
+                    <div class="card" style="padding: 10px;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="text-align:right">الصنف</th>
+                                    <th>المحقق (كمية)</th>
+                                    <th>العملاء (تغطية)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-total-body"></tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
 
             <div id="report-tab" class="tab-content">
                 <div class="card">
-                    <h3 style="display:flex; justify-content:space-between; align-items:center;">
-                        التقرير النصي 
-                        <button onclick="copyReport()" style="width:auto; padding:8px 15px; font-size:14px; background:var(--blue);">نسخ التقرير</button>
-                    </h3>
+                    <button onclick="copyReport()" style="margin-bottom:10px; font-size:12px;">نسخ التقرير النصي 📋</button>
                     <div id="report-container" class="report-box"></div>
                 </div>
-
                 <div class="card">
-                    <h3 style="display:flex; justify-content:space-between; align-items:center;">
-                        الانفوجرافيك
-                        <button onclick="downloadInfographic()" style="width:auto; padding:8px 15px; font-size:14px; background:var(--primary);">حفظ الصورة 📥</button>
-                    </h3>
+                    <button onclick="downloadInfographic()" style="margin-bottom:10px; background:var(--primary); font-size:12px; height: 40px;">حفظ الانفوجرافيك 📥</button>
                     <div id="infographic-area"></div>
                 </div>
             </div>
-
         </div>
     </div>
 
     <script>
-        const CUSTOMER_TARGET = 1345;
-        const DEFAULT_ITEMS = [
-            { id: 'jumbo', name: 'فانيليا جامبو', type: 'pallet', target: '', cpp: 12 },
-            { id: 'v2g', name: 'فانيليا 2جم', type: 'pallet', target: '', cpp: 12 },
-            { id: 'orange', name: 'فانيليا برتقال', type: 'pallet', target: '', cpp: 12 },
-            { id: 'florat', name: 'فلورات', type: 'number', target: '', cpp: 1 }
-        ];
-
+        const CUSTOMER_TARGET_PER_ITEM = 1345;
         let appItems = [];
-        let currentDashType = 'daily';
 
         function initData() {
-            let storedItems = localStorage.getItem('appItemsV3');
-            if (storedItems) {
-                appItems = JSON.parse(storedItems);
-            } else {
-                appItems = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
-                localStorage.setItem('appItemsV3', JSON.stringify(appItems));
-            }
+            let storedItems = localStorage.getItem('appItemsV9');
+            appItems = storedItems ? JSON.parse(storedItems) : [
+                { id: 'jumbo', name: 'فانيليا جامبو', type: 'pallet', target: 100, cpp: 12 },
+                { id: 'v2g', name: 'فانيليا 2جم', type: 'pallet', target: 100, cpp: 12 },
+                { id: 'orange', name: 'فانيليا برتقال', type: 'pallet', target: 50, cpp: 12 },
+                { id: 'florat', name: 'فلورات', type: 'number', target: 500, cpp: 1 }
+            ];
             renderEntryFields();
             renderSettingsFields();
-            switchTab('settings');
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('sale-date').value = today;
+            document.getElementById('filter-date').value = today;
+            document.getElementById('branch-plan').value = localStorage.getItem('branchPlanV9') || '';
+            toggleCppInput();
+        }
+
+        function toggleCppInput() {
+            const type = document.getElementById('new-item-type').value;
+            document.getElementById('cpp-container').style.display = (type === 'number') ? 'none' : 'block';
+        }
+
+        function switchDashView(v) {
+            document.getElementById('view-day').style.display = (v === 'day') ? 'block' : 'none';
+            document.getElementById('view-total').style.display = (v === 'total') ? 'block' : 'none';
+            document.getElementById('tab-day').classList.toggle('active', v === 'day');
+            document.getElementById('tab-total').classList.toggle('active', v === 'total');
         }
 
         function login() {
             if (document.getElementById('username').value === 'was' && document.getElementById('password').value === '123') {
                 document.getElementById('login-screen').style.display = 'none';
                 document.getElementById('app-screen').style.display = 'flex';
-                document.getElementById('branch-plan').value = localStorage.getItem('branchPlanV3') || '';
                 initData();
-                const today = new Date().toISOString().split('T')[0];
-                document.getElementById('sale-date').value = today;
-                document.getElementById('filter-date').value = today;
+                switchTab('data-entry');
             } else { document.getElementById('login-error').style.display = 'block'; }
         }
 
@@ -261,36 +233,13 @@
             if(id === 'dashboard' || id === 'report-tab') updateDashboardAndReport();
         }
 
-        function setDashType(type) {
-            currentDashType = type;
-            document.getElementById('btn-daily').classList.toggle('active', type === 'daily');
-            document.getElementById('btn-cumulative').classList.toggle('active', type === 'cumulative');
-            document.getElementById('daily-filter').style.display = (type === 'daily' ? 'block' : 'none');
-            updateDashboardAndReport();
-        }
-
-        function renderEntryFields() {
-            let html = '';
-            appItems.forEach(item => {
-                if(item.type === 'pallet') {
-                    html += `<div class="item-row"><div class="item-name">${item.name} <small>(${item.cpp})</small></div><div class="qty-box"><input type="number" id="ctn_${item.id}" placeholder="ك"></div><div class="qty-box"><input type="number" id="pal_${item.id}" placeholder="ب"></div><div class="qty-box"><input type="number" id="cust_${item.id}" placeholder="ع"></div></div>`;
-                } else {
-                    html += `<div class="item-row number-only"><div class="item-name">${item.name}</div><div class="qty-box"><input type="number" id="qty_${item.id}" placeholder="العدد"></div></div>`;
-                }
-            });
-            document.getElementById('dynamic-entry-fields').innerHTML = html;
-        }
-
         function renderSettingsFields() {
             let html = '';
             appItems.forEach(item => {
-                let cppField = item.type === 'pallet' ? `<input type="number" id="cpp_${item.id}" value="${item.cpp}" style="width:50px;" title="بالتة/كرتونة">` : '';
-                html += `
-                <div class="settings-row">
-                    <div style="flex: 1.5; font-weight:bold;">${item.name}</div>
-                    <div style="flex: 1;">${cppField}</div>
-                    <div style="flex: 1.5;"><input type="number" id="target_${item.id}" value="${item.target}" placeholder="خطة كرتونة"></div>
-                    <button class="btn-del" onclick="deleteItem('${item.id}')">حذف</button>
+                html += `<div style="display:flex; gap:5px; margin-bottom:8px; align-items:center; background:#fff; padding:10px; border-radius:8px; border:1px solid #eee;">
+                    <div style="flex:2; font-size:12px;"><b>${item.name}</b></div>
+                    <input type="number" id="target_${item.id}" value="${item.target}" placeholder="خطة" style="flex:1; margin:0; padding:5px;">
+                    <button onclick="deleteItem('${item.id}')" style="background:var(--red); border-radius:5px; width:35px; padding:5px;">X</button>
                 </div>`;
             });
             document.getElementById('settings-items-list').innerHTML = html;
@@ -298,50 +247,91 @@
 
         function addNewItem() {
             let name = document.getElementById('new-item-name').value;
-            let cpp = Number(document.getElementById('new-item-cpp').value) || 12;
-            let target = document.getElementById('new-item-target').value;
+            let type = document.getElementById('new-item-type').value;
             if(!name) return alert("اكتب اسم الصنف");
-            appItems.push({ id: 'itm_' + Date.now(), name: name, type: 'pallet', target: target, cpp: cpp });
-            localStorage.setItem('appItemsV3', JSON.stringify(appItems));
+            appItems.push({ 
+                id: 'itm_' + Date.now(), 
+                name: name, type: type, 
+                target: document.getElementById('new-item-target').value || 0, 
+                cpp: (type === 'number') ? 1 : (Number(document.getElementById('new-item-cpp').value) || 12)
+            });
+            renderSettingsFields();
             document.getElementById('new-item-name').value = '';
-            document.getElementById('new-item-cpp').value = '';
-            document.getElementById('new-item-target').value = '';
-            initData();
         }
 
-        function deleteItem(id) {
-            if(confirm("حذف الصنف نهائياً؟")) {
-                appItems = appItems.filter(i => i.id !== id);
-                localStorage.setItem('appItemsV3', JSON.stringify(appItems));
-                initData();
-            }
-        }
+        function deleteItem(id) { if(confirm("حذف؟")) { appItems = appItems.filter(i => i.id !== id); renderSettingsFields(); } }
 
         function saveSettings() {
-            localStorage.setItem('branchPlanV3', document.getElementById('branch-plan').value);
-            appItems.forEach(item => {
-                item.target = document.getElementById(`target_${item.id}`).value;
-                if(item.type === 'pallet') item.cpp = Number(document.getElementById(`cpp_${item.id}`).value) || 12;
-            });
-            localStorage.setItem('appItemsV3', JSON.stringify(appItems));
-            alert('تم الحفظ');
+            localStorage.setItem('branchPlanV9', document.getElementById('branch-plan').value);
+            appItems.forEach(item => { item.target = document.getElementById(`target_${item.id}`).value; });
+            localStorage.setItem('appItemsV9', JSON.stringify(appItems));
+            alert('تم الحفظ ✅');
             renderEntryFields();
+        }
+
+        function renderEntryFields() {
+            let html = '';
+            appItems.forEach(item => {
+                if(item.type === 'number') {
+                    html += `<div class="item-row number-only"><div class="item-name">${item.name}</div><div class="qty-box"><input type="number" id="qty_${item.id}" placeholder="العدد"></div></div>`;
+                } else {
+                    html += `<div class="item-row" style="display:flex; gap:8px; align-items:center; margin-bottom:10px;">
+    
+    <div class="item-name" style="flex:2; font-size:12px;">
+        ${item.name}
+    </div>
+
+    <div style="display:flex; gap:5px; flex:3;">
+        <input type="number" id="ctn_${item.id}" placeholder="ك" style="flex:1;">
+        <input type="number" id="pal_${item.id}" placeholder="ب" style="flex:1;">
+        <input type="number" id="cust_${item.id}" placeholder="ع" style="flex:1;">
+    </div>
+
+</div>`;
+                }
+            });
+            document.getElementById('dynamic-entry-fields').innerHTML = html;
+        }
+
+        function saveData() {
+            const getV = (id) => Math.round(Number(document.getElementById(id).value)) || 0;
+            let itemData = {};
+            appItems.forEach(item => {
+                if(item.type === 'number') { itemData[item.id] = { qty: getV(`qty_${item.id}`), cust: 0 }; }
+                else { itemData[item.id] = { pallets: (getV(`ctn_${item.id}`) * item.cpp) + getV(`pal_${item.id}`), cust: getV(`cust_${item.id}`) }; }
+            });
+            let sales = JSON.parse(localStorage.getItem('salesDataV9')) || [];
+            sales.push({ date: document.getElementById('sale-date').value, nps: getV('nps-val'), items: itemData });
+            localStorage.setItem('salesDataV9', JSON.stringify(sales));
+            alert('تم الحفظ ✅');
+            document.querySelectorAll('#data-entry input[type=number]').forEach(i => i.value = '');
+        }
+
+        function calcPerc(val, target) { return (target <= 0) ? 0 : Math.round((val / target) * 100); }
+
+        function createDataBar(perc, color) {
+            return `
+                <span class="perc-text">${perc}%</span>
+                <div class="data-bar-container">
+                    <div class="data-bar" style="width:${Math.min(perc, 100)}%; background:${color}"></div>
+                </div>
+            `;
         }
 
         function clearAllData() {
             if(confirm("سيتم مسح كافة المبيعات والخطط (المالية والأصناف). هل أنت متأكد من التصفير؟")) {
                 // 1. مسح بيانات المبيعات
-                localStorage.removeItem('salesDataV3');
+                localStorage.removeItem('salesDataV9');
 
                 // 2. مسح الخطة المالية للفرع
-                localStorage.removeItem('branchPlanV3');
+                localStorage.removeItem('branchPlanV9');
                 document.getElementById('branch-plan').value = '';
 
                 // 3. تصفير خطط كافة الأصناف
                 appItems.forEach(item => {
                     item.target = '';
                 });
-                localStorage.setItem('appItemsV3', JSON.stringify(appItems));
+                localStorage.setItem('appItemsV9', JSON.stringify(appItems));
 
                 alert("تم تصفير كافة المبيعات والخطط بنجاح");
                 
@@ -351,38 +341,14 @@
             }
         }
 
-        function saveData() {
-            const getV = (id) => Math.round(Number(document.getElementById(id).value)) || 0;
-            let itemData = {};
-            appItems.forEach(item => {
-                if(item.type === 'pallet') {
-                    itemData[item.id] = { pallets: (getV(`ctn_${item.id}`) * item.cpp) + getV(`pal_${item.id}`), cust: getV(`cust_${item.id}`) };
-                } else { itemData[item.id] = { qty: getV(`qty_${item.id}`) }; }
-            });
-            let sales = JSON.parse(localStorage.getItem('salesDataV3')) || [];
-            sales.push({ date: document.getElementById('sale-date').value, rep: document.getElementById('rep-name').value, nps: getV('nps-val'), items: itemData });
-            localStorage.setItem('salesDataV3', JSON.stringify(sales));
-            alert('تم الحفظ');
-            document.querySelectorAll('#data-entry input[type=number]').forEach(i => i.value = '');
-        }
-
-        function calcPerc(val, target) {
-            target = Number(target);
-            return (target <= 0) ? 0 : Math.round((val / target) * 100);
-        }
-
-        function createDataBar(perc) {
-            let p = perc > 100 ? 100 : perc;
-            return `<div class="d-bar-wrapper"><div class="d-bar-bg"><div class="d-bar-fill" style="width: ${p}%; background:${perc>=100?'var(--primary)':'var(--blue)'};"></div></div><div class="d-bar-text">${perc}%</div></div>`;
-        }
-
         function updateDashboardAndReport() {
-            const plan = Math.round(Number(localStorage.getItem('branchPlanV3'))) || 0;
-            const sales = JSON.parse(localStorage.getItem('salesDataV3')) || [];
+            const plan = Math.round(Number(localStorage.getItem('branchPlanV9'))) || 0;
+            const sales = JSON.parse(localStorage.getItem('salesDataV9')) || [];
             const filterDate = document.getElementById('filter-date').value;
             let npsToday = 0, npsTotal = 0;
             let aggToday = {}, aggTotal = {};
-            appItems.forEach(item => { aggToday[item.id] = { pallets:0, cust:0, qty:0 }; aggTotal[item.id] = { pallets:0, cust:0, qty:0 }; });
+            
+            appItems.forEach(item => { aggToday[item.id] = { pallets:0, qty:0, cust:0 }; aggTotal[item.id] = { pallets:0, qty:0, cust:0 }; });
 
             sales.forEach(s => {
                 npsTotal += Math.round(Number(s.nps));
@@ -390,107 +356,136 @@
                 appItems.forEach(item => {
                     let si = s.items[item.id];
                     if(si) {
-                        aggTotal[item.id].pallets += Math.round(si.pallets || 0); aggTotal[item.id].cust += Math.round(si.cust || 0); aggTotal[item.id].qty += Math.round(si.qty || 0);
-                        if(s.date === filterDate) { aggToday[item.id].pallets += Math.round(si.pallets || 0); aggToday[item.id].cust += Math.round(si.cust || 0); aggToday[item.id].qty += Math.round(si.qty || 0); }
+                        aggTotal[item.id].pallets += (si.pallets || 0);
+                        aggTotal[item.id].qty += (si.qty || 0);
+                        aggTotal[item.id].cust += (si.cust || 0);
+                        if(s.date === filterDate) {
+                            aggToday[item.id].pallets += (si.pallets || 0);
+                            aggToday[item.id].qty += (si.qty || 0);
+                            aggToday[item.id].cust += (si.cust || 0);
+                        }
                     }
                 });
             });
 
-            let activeNPS = currentDashType === 'daily' ? npsToday : npsTotal;
-            let activeAgg = currentDashType === 'daily' ? aggToday : aggTotal;
-            document.getElementById('dash-plan').innerText = plan.toLocaleString();
-            document.getElementById('dash-nps').innerText = activeNPS.toLocaleString();
-            document.getElementById('dash-perc-text').innerText = calcPerc(activeNPS, plan) + '%';
-            document.getElementById('dash-perc-bar').style.width = Math.min(calcPerc(activeNPS, plan), 100) + '%';
+            // تحديث الكروت المالية
+            document.getElementById('dash-nps-day').innerText = npsToday.toLocaleString() + " ج.م";
+            document.getElementById('dash-nps-total').innerText = npsTotal.toLocaleString() + " ج.م";
+            let pDay = calcPerc(npsToday, plan);
+            let pTotal = calcPerc(npsTotal, plan);
+            document.getElementById('dash-perc-day-text').innerText = `نسبة من الخطة: ${pDay}%`;
+            document.getElementById('dash-perc-total-text').innerText = `إجمالي الإنجاز: ${pTotal}%`;
+            document.getElementById('dash-bar-day').style.width = Math.min(pDay, 100) + '%';
+            document.getElementById('dash-bar-total').style.width = Math.min(pTotal, 100) + '%';
 
-            let tbody = '';
-            appItems.forEach(item => {
-                let data = activeAgg[item.id];
-                if(item.type === 'pallet') {
-                    let actualCartons = data.pallets / item.cpp;
-                    tbody += `<tr><td><b>${item.name}</b></td><td>${Math.round(data.cust)}<br>${createDataBar(calcPerc(data.cust, CUSTOMER_TARGET))}</td><td>${Math.floor(actualCartons)} ك و ${Math.round(data.pallets%item.cpp)} ب<br>${createDataBar(calcPerc(actualCartons, item.target))}</td></tr>`;
-                } else {
-                    tbody += `<tr><td><b>${item.name}</b></td><td colspan="2">${Math.round(data.qty)}<br>${createDataBar(calcPerc(data.qty, item.target))}</td></tr>`;
-                }
-            });
-            document.getElementById('dash-table-body').innerHTML = tbody;
-
-            // التقرير النصي
-            let rHtml = `<div class="report-header">تقرير مبيعات يوم (${filterDate})</div>`;
-            rHtml += `<div>- بيع مالي يومي: <b>${Math.round(npsToday).toLocaleString()}</b></div><div>- تراكمي مالي: <b>${Math.round(npsTotal).toLocaleString()}</b> (${calcPerc(npsTotal, plan)}%)</div><hr>`;
+            let dayTable = '', totalTable = '';
             appItems.forEach(item => {
                 let dt = aggToday[item.id], dtot = aggTotal[item.id];
-                rHtml += `<div class="report-item-title">${item.name}</div>`;
-                if(item.type === 'pallet') {
-                    rHtml += `يومي: ${Math.floor(dt.pallets/item.cpp)} ك و ${Math.round(dt.pallets%item.cpp)} ب / ${Math.round(dt.cust)} عميل<br>تراكمي: ${Math.floor(dtot.pallets/item.cpp)} ك و ${Math.round(dtot.pallets%item.cpp)} ب / ${Math.round(dtot.cust)} عميل`;
-                } else { rHtml += `يومي: ${Math.round(dt.qty)} / تراكمي: ${Math.round(dtot.qty)}`; }
+                
+                let qtyD = (item.type === 'number') ? dt.qty : Math.floor(dt.pallets/item.cpp);
+                let pQtyD = calcPerc(qtyD, item.target);
+                let pCustD = calcPerc(dt.cust, 50);
+
+                let qtyT = (item.type === 'number') ? dtot.qty : Math.floor(dtot.pallets/item.cpp);
+                let pQtyT = calcPerc(qtyT, item.target);
+                let pCustT = calcPerc(dtot.cust, CUSTOMER_TARGET_PER_ITEM);
+
+                dayTable += `<tr>
+                    <td style="text-align:right"><span class="item-label">${item.name}</span></td>
+                    <td><b>${qtyD}</b> ${createDataBar(pQtyD, 'var(--blue)')}</td>
+                    <td><b>${dt.cust}</b> ${createDataBar(pCustD, 'var(--orange)')}</td>
+                </tr>`;
+
+                totalTable += `<tr>
+                    <td style="text-align:right"><span class="item-label">${item.name}</span></td>
+                    <td><b>${qtyT}</b> ${createDataBar(pQtyT, 'var(--primary)')}</td>
+                    <td><b>${dtot.cust}</b> ${createDataBar(pCustT, 'var(--red)')}</td>
+                </tr>`;
+            });
+            document.getElementById('table-day-body').innerHTML = dayTable;
+            document.getElementById('table-total-body').innerHTML = totalTable;
+
+            // التقرير النصي
+            let rHtml = `<div style="text-align:center; font-weight:bold;">📊 تقرير مبيعات الوفاء (${filterDate})</div><hr>`;
+            rHtml += `💰 مالي: يومي ${npsToday.toLocaleString()} / تراكمي ${npsTotal.toLocaleString()} (${pTotal}%)<hr>`;
+            appItems.forEach(item => {
+                let dt = aggToday[item.id], dtot = aggTotal[item.id];
+                rHtml += `<b>🔸 ${item.name}:</b><br>`;
+                if(item.type === 'number') { rHtml += `يومي: ${dt.qty} / تراكمي: ${dtot.qty}<br>`; }
+                else { rHtml += `يومي: ${Math.floor(dt.pallets/item.cpp)}ك و ${dt.pallets%item.cpp}ب / تراكمي: ${Math.floor(dtot.pallets/item.cpp)}ك و ${dtot.pallets%item.cpp}ب<br>العملاء: يومي ${dt.cust} / تراكمي ${dtot.cust}<br>`; }
             });
             document.getElementById('report-container').innerHTML = rHtml;
 
-            // الانفوجرافيك
+            // الانفوجرافيك المطور بالشكل الجديد
             let infoHtml = `
-            <div class="infographic-wrapper" id="capture-element">
-                <div class="info-header-bg">📊 تقرير مبيعات يوم (${filterDate})</div>
-                <div class="info-financial">
-                    <div class="info-stat"><span>البيع اليومي</span><strong>${Math.round(npsToday).toLocaleString()}</strong></div>
-                    <div class="info-stat"><span>المحقق التراكمي</span><strong>${Math.round(npsTotal).toLocaleString()}</strong></div>
-                    <div class="info-stat"><span>نسبة المحقق</span><strong>${calcPerc(npsTotal, plan)}%</strong></div>
+            <div id="capture-element" style="background: linear-gradient(135deg, #1a2a6c, #11998e); color:white; padding:25px; direction:rtl; font-family:sans-serif; max-width:500px; margin:auto;">
+                <div style="text-align:center; font-size:18px; font-weight:bold; border-bottom:1px solid rgba(255,255,255,0.3); padding-bottom:12px; margin-bottom:20px;">
+                    📊 تقرير مبيعات يوم (${filterDate})
                 </div>
-                <div class="info-grid">`;
+                
+                <div style="display:flex; justify-content:space-between; text-align:center; background:rgba(255,255,255,0.15); padding:15px; border-radius:12px; margin-bottom:20px;">
+                    <div style="flex:1;">
+                        <div style="font-size:12px; opacity:0.9; margin-bottom:5px;">البيع اليومي</div>
+                        <div style="font-size:16px; font-weight:bold;">${npsToday.toLocaleString()}</div>
+                    </div>
+                    <div style="flex:1; border-right:1px solid rgba(255,255,255,0.2); border-left:1px solid rgba(255,255,255,0.2); padding:0 10px;">
+                        <div style="font-size:12px; opacity:0.9; margin-bottom:5px;">المحقق التراكمي</div>
+                        <div style="font-size:16px; font-weight:bold;">${npsTotal.toLocaleString()}</div>
+                    </div>
+                    <div style="flex:1;">
+                        <div style="font-size:12px; opacity:0.9; margin-bottom:5px;">نسبة المحقق</div>
+                        <div style="font-size:16px; font-weight:bold;">${pTotal}%</div>
+                    </div>
+                </div>
 
+                <div style="display:flex; flex-direction:column; gap:12px;">`;
+            
             appItems.forEach(item => {
                 let dt = aggToday[item.id], dtot = aggTotal[item.id];
-                infoHtml += `<div class="info-card"><div class="info-card-title">${item.name}</div>`;
+                infoHtml += `<div style="background:white; color:#333; padding:15px; border-radius:10px; box-shadow:0 4px 6px rgba(0,0,0,0.1);">
+                    <div style="font-weight:bold; color:var(--dark); font-size:16px; margin-bottom:10px; border-bottom:2px solid #f0f0f0; padding-bottom:6px;">${item.name}</div>`;
                 
-                if(item.type === 'pallet') {
-                    infoHtml += `
-                        <div class="info-card-row"><span>الكمية اليومي:</span> <b>${Math.floor(dt.pallets/item.cpp)} ك و ${Math.round(dt.pallets%item.cpp)} ب</b></div>
-                        <div class="info-card-row"><span>العملاء اليومي:</span> <b>${Math.round(dt.cust)} عميل</b></div>
-                        <div class="info-card-row" style="background:#f8f9fa; padding:4px;"><span>الكمية التراكمي:</span> <b>${Math.floor(dtot.pallets/item.cpp)} ك و ${Math.round(dtot.pallets%item.cpp)} ب</b></div>
-                        <div class="info-card-row" style="background:#f8f9fa; padding:4px;"><span>العملاء التراكمي:</span> <b>${Math.round(dtot.cust)} عميل</b></div>
-                    `;
+                if(item.type === 'number') { 
+                    infoHtml += `<div style="font-size:14px; line-height:1.8;">
+                        <div style="color:var(--primary);">الكمية اليومي: <b>${dt.qty}</b></div>
+                        <div style="color:var(--blue);">الكمية التراكمي: <b>${dtot.qty}</b></div>
+                    </div>`;
                 } else { 
-                    infoHtml += `
-                        <div class="info-card-row"><span>الكمية اليومي:</span> <b>${Math.round(dt.qty)}</b></div>
-                        <div class="info-card-row" style="background:#f8f9fa; padding:4px;"><span>الكمية التراكمي:</span> <b>${Math.round(dtot.qty)}</b></div>
-                    `; 
+                    infoHtml += `<div style="font-size:11px; line-height:1.8;">
+                        <div style="display:flex; justify-content:space-between; color:var(--primary);">
+                            <span>الكمية اليومي: <b>${Math.floor(dt.pallets/item.cpp)} ك و ${dt.pallets%item.cpp} ب</b></span>
+                            <span>العملاء اليومي: <b>${dt.cust} عميل</b></span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; color:var(--blue);">
+                            <span>الكمية التراكمي: <b>${Math.floor(dtot.pallets/item.cpp)} ك و ${dtot.pallets%item.cpp} ب</b></span>
+                            <span>العملاء التراكمي: <b>${dtot.cust} عميل</b></span>
+                        </div>
+                    </div>`; 
                 }
                 infoHtml += `</div>`;
             });
 
-            infoHtml += `
-                </div>
-                <div class="info-footer">
+            infoHtml += `</div>
+                <div style="text-align: center; margin-top: 25px; font-size: 13px; opacity: 0.9; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 15px;">
                     تم الإصدار بواسطة نظام المبيعات - محاسب الوفاء | تاريخ التحديث: ${new Date().toLocaleDateString('ar-EG')}
                 </div>
             </div>`;
-            
             document.getElementById('infographic-area').innerHTML = infoHtml;
         }
 
-        function copyReport() {
-            navigator.clipboard.writeText(document.getElementById('report-container').innerText).then(() => alert("تم النسخ بنجاح"));
-        }
+        function copyReport() { navigator.clipboard.writeText(document.getElementById('report-container').innerText).then(() => alert("تم النسخ")); }
 
         function downloadInfographic() {
-            const captureElement = document.getElementById('capture-element');
-            if(!captureElement) return;
-            document.body.style.cursor = 'wait';
-            html2canvas(captureElement, {
-                scale: 2,
-                useCORS: true,
-                backgroundColor: null 
-            }).then(canvas => {
+            const el = document.getElementById('capture-element');
+            html2canvas(el, { scale: 2 }).then(canvas => {
                 let link = document.createElement('a');
-                link.download = `انفوجرافيك_مبيعات_${document.getElementById('filter-date').value}.png`;
-                link.href = canvas.toDataURL('image/png');
+                link.download = `Report_${document.getElementById('filter-date').value}.png`;
+                link.href = canvas.toDataURL();
                 link.click();
-                document.body.style.cursor = 'default';
-            }).catch(err => {
-                alert("حدث خطأ أثناء حفظ الصورة");
-                document.body.style.cursor = 'default';
             });
         }
+
+        window.onload = initData;
     </script>
 </body>
 </html>
